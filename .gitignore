@@ -1,0 +1,12 @@
+# Local secrets and machine-specific settings
+backend/appsettings.Development.json
+
+# .NET build output
+backend/bin/
+backend/obj/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
