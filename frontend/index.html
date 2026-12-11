@@ -1,43 +1,93 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Book your next stay with Slageng.">
-  <title>Slageng Booking</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/api.js" defer></script>
-  <script src="js/modal.js" defer></script>
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html">Slageng</a>
-    <a class="text-link" href="admin.html">Admin</a>
-  </header>
-  <main class="hero">
-    <p class="eyebrow">A place to feel at home</p>
-    <h1>Make room for your next getaway.</h1>
-    <p class="intro">Choose your dates and send us a booking request. We’ll be in touch to confirm availability.</p>
-    <button class="button" id="open-booking" type="button">Request a booking</button>
-  </main>
-  <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="booking-title">
-    <form id="booking-form">
-      <button class="dialog-close" id="close-booking" type="button" aria-label="Close">&times;</button>
-      <p class="eyebrow">Plan your stay</p>
-      <h2 id="booking-title">Request a booking</h2>
-      <label for="guest-name">Your name</label>
-      <input id="guest-name" name="name" autocomplete="name" required>
-      <label for="guest-email">Email address</label>
-      <input id="guest-email" name="email" type="email" autocomplete="email" required>
-      <div class="field-row">
-        <div><label for="check-in">Check in</label><input id="check-in" name="checkIn" type="date" required></div>
-        <div><label for="check-out">Check out</label><input id="check-out" name="checkOut" type="date" required></div>
-      </div>
-      <label for="guest-count">Guests</label>
-      <input id="guest-count" name="guests" type="number" min="1" value="1" required>
-      <p class="form-message" id="booking-message" role="status"></p>
-      <button class="button" type="submit">Send request</button>
-    </form>
-  </dialog>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Book a VIP table at Slageng." />
+    <title>Slageng — Book a VIP Table</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/api.js" defer></script>
+    <script src="js/modal.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html">Slageng</a>
+      <nav>
+        <a class="nav-link" href="admin.html">Admin</a>
+      </nav>
+    </header>
+
+    <main class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <p class="eyebrow">VIP Table Reservations</p>
+      <h1>Own the night.<br />Book your table.</h1>
+      <p class="intro">
+        Choose a night, pick your VIP table, and we'll handle the rest. Tables
+        sell out fast — lock yours in.
+      </p>
+      <button class="btn-primary" id="open-booking" type="button">
+        Book a VIP Table
+      </button>
+    </main>
+
+    <dialog
+      class="booking-modal"
+      id="booking-dialog"
+      aria-labelledby="booking-title"
+    >
+      <form id="booking-form">
+        <div class="modal-header">
+          <h2 id="booking-title">Book a VIP Table</h2>
+          <button
+            class="modal-close"
+            id="close-booking"
+            type="button"
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="form-field">
+          <label for="booking-date">Date</label>
+          <input id="booking-date" name="bookingDate" type="date" required />
+        </div>
+
+        <div class="form-field">
+          <label for="booking-table">Table</label>
+          <select id="booking-table" name="tableId" required>
+            <option value="">— Loading tables… —</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="guest-name">Your name</label>
+          <input
+            id="guest-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="guest-phone">Phone</label>
+          <input
+            id="guest-phone"
+            name="phone"
+            type="tel"
+            autocomplete="tel"
+            required
+          />
+        </div>
+
+        <p class="form-message" id="booking-message" role="status"></p>
+
+        <button class="btn-primary btn-full" type="submit" id="submit-booking">
+          Confirm Booking
+        </button>
+      </form>
+    </dialog>
+  </body>
 </html>
