@@ -86,6 +86,22 @@
           Confirm Booking
         </button>
       </form>
+
+      <!-- ✅ Success box is OUTSIDE the form so hiding the form doesn't hide this -->
+      <div id="booking-success" class="booking-success" hidden>
+        <p class="success-title">✅ Booking received!</p>
+        <p class="hint">
+          Slageng will WhatsApp you shortly to confirm your reservation.
+        </p>
+        <button
+          class="btn-primary btn-full"
+          type="button"
+          id="done-btn"
+          style="margin-top: 12px"
+        >
+          Done
+        </button>
+      </div>
     </dialog>
   </body>
 </html>

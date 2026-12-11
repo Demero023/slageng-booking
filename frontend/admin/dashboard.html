@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard | Slageng Staff</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+    <script src="js/auth.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+  </head>
+  <body>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="sidebar-brand">Slageng</div>
+        <nav class="sidebar-nav">
+          <a href="#" class="active">Dashboard</a>
+          <a href="#" id="logout-link">Logout</a>
+        </nav>
+        <p class="sidebar-user" id="sidebar-user">—</p>
+      </aside>
+
+      <main class="admin-main">
+        <header class="admin-header">
+          <div>
+            <p class="eyebrow">Admin</p>
+            <h1>Bookings</h1>
+          </div>
+        </header>
+
+        <section class="stats-grid" id="stats-grid">
+          <div class="stat-card">
+            <p class="stat-label">Pending</p>
+            <p class="stat-value" id="stat-pending">—</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Confirmed</p>
+            <p class="stat-value" id="stat-confirmed">—</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Cancelled</p>
+            <p class="stat-value" id="stat-cancelled">—</p>
+          </div>
+          <div class="stat-card">
+            <p class="stat-label">Total</p>
+            <p class="stat-value" id="stat-total">—</p>
+          </div>
+        </section>
+
+        <section class="admin-section">
+          <div class="filter-bar">
+            <button class="filter-btn active" data-filter="pending">
+              Pending
+            </button>
+            <button class="filter-btn" data-filter="confirmed">
+              Confirmed
+            </button>
+            <button class="filter-btn" data-filter="cancelled">
+              Cancelled
+            </button>
+            <button class="filter-btn" data-filter="all">All</button>
+          </div>
+
+          <p id="bookings-status" class="form-message">Loading…</p>
+          <div id="bookings-list" class="bookings-list"></div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

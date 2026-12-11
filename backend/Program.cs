@@ -46,7 +46,7 @@ builder.Services.AddScoped<AuthService>();
 var app = builder.Build();
 
 app.UseCors();
-app.UseAuthentication();   // 👈 must be BEFORE UseAuthorization
+app.UseAuthentication();   // must be BEFORE UseAuthorization
 app.UseAuthorization();
 
 // ─────────────────────────────────────────────
@@ -136,5 +136,57 @@ app.MapGet("/api/auth/me", [Microsoft.AspNetCore.Authorization.Authorize] (HttpC
         role = ctx.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
     });
 });
+// ─────────────────────────────────────────────
+// ADMIN: Confirm a booking
+// ─────────────────────────────────────────────
+app.MapPatch("/api/admin/bookings/{id:guid}/confirm", async (
+    Guid id,
+    [FromServices] SupabaseClient db,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var updated = await db.PatchAsync<object, Booking>(
+            $"rest/v1/bookings?id=eq.{id}",
+            new { status = "confirmed" },
+            ct);
 
+        if (updated == null)
+            return Results.NotFound(new { error = "Booking not found." });
+
+        return Results.Ok(updated);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(ex.Message);
+    }
+})
+.RequireAuthorization();   // 👈 only logged-in staff
+
+// ─────────────────────────────────────────────
+// ADMIN: Cancel a booking
+// ─────────────────────────────────────────────
+app.MapPatch("/api/admin/bookings/{id:guid}/cancel", async (
+    Guid id,
+    [FromServices] SupabaseClient db,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var updated = await db.PatchAsync<object, Booking>(
+            $"rest/v1/bookings?id=eq.{id}",
+            new { status = "cancelled" },
+            ct);
+
+        if (updated == null)
+            return Results.NotFound(new { error = "Booking not found." });
+
+        return Results.Ok(updated);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(ex.Message);
+    }
+})
+.RequireAuthorization();
 app.Run();

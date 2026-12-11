@@ -34,6 +34,9 @@ public class Booking
     [JsonPropertyName("booking_date")]
     public DateOnly BookingDate { get; set; }
 
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = "pending"; 
+    
     [JsonPropertyName("created_at")]
     public DateTime CreatedAt { get; set; }
 }

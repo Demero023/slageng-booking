@@ -3,22 +3,42 @@ const bookingForm = document.querySelector("#booking-form");
 const bookingMsg = document.querySelector("#booking-message");
 const tableSelect = document.querySelector("#booking-table");
 const submitBtn = document.querySelector("#submit-booking");
+const successBox = document.querySelector("#booking-success");
 
-// Open/close modal
+// ── Open modal ──
 document.querySelector("#open-booking")?.addEventListener("click", async () => {
   await populateTables();
+  successBox.hidden = true;
+  bookingForm.style.display = "";
   dialog.showModal();
 });
+
+// ── Close modal (X button) ──
 document
   .querySelector("#close-booking")
   ?.addEventListener("click", () => dialog.close());
+
+// ── Close modal (click backdrop) ──
 dialog?.addEventListener("click", (e) => {
   if (e.target === dialog) dialog.close();
 });
 
-// Load tables into the dropdown
+// ── Done button in success box ──
+document
+  .querySelector("#done-btn")
+  ?.addEventListener("click", () => dialog.close());
+
+// ── Reset on close ──
+dialog?.addEventListener("close", () => {
+  bookingForm.reset();
+  bookingForm.style.display = "";
+  successBox.hidden = true;
+  showMessage("", "");
+});
+
+// ── Load tables ──
 async function populateTables() {
-  if (tableSelect.options.length > 1) return; // already loaded
+  if (tableSelect.options.length > 1) return;
   try {
     const tables = await getTables();
     tableSelect.innerHTML = '<option value="">— Select a table —</option>';
@@ -34,13 +54,14 @@ async function populateTables() {
   }
 }
 
-// Handle form submit
+// ── Submit ──
 bookingForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!bookingForm.reportValidity()) return;
 
   setLoading(true);
   showMessage("Sending your booking…", "");
+  successBox.hidden = true;
 
   const data = Object.fromEntries(new FormData(bookingForm).entries());
   const booking = {
@@ -52,11 +73,15 @@ bookingForm?.addEventListener("submit", async (e) => {
 
   try {
     await createBooking(booking);
-    showMessage("✅ Booking confirmed! See you soon.", "success");
+
+    // Hide the form, show success (outside the form now)
+    bookingForm.style.display = "none";
+    successBox.hidden = false;
+
+    // Auto-close after 4 seconds
     setTimeout(() => {
-      dialog.close();
-      bookingForm.reset();
-    }, 1500);
+      if (dialog.open) dialog.close();
+    }, 4000);
   } catch (err) {
     showMessage(`❌ ${err.message}`, "error");
   } finally {
@@ -64,6 +89,7 @@ bookingForm?.addEventListener("submit", async (e) => {
   }
 });
 
+// ── Helpers ──
 function showMessage(text, kind) {
   bookingMsg.textContent = text;
   bookingMsg.className = "form-message" + (kind ? ` ${kind}` : "");

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login | Slageng Staff</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+    <script src="js/auth.js" defer></script>
+  </head>
+  <body class="auth-body">
+    <main class="auth-card">
+      <p class="eyebrow">Staff Access</p>
+      <h1>Sign in</h1>
+      <p class="intro">Slageng staff only.</p>
+
+      <form id="login-form" class="auth-form">
+        <div class="form-field">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+          />
+        </div>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <p class="form-message" id="login-message" role="status"></p>
+        <button class="btn-primary btn-full" type="submit" id="login-btn">
+          Sign in
+        </button>
+      </form>
+    </main>
+  </body>
+</html>
