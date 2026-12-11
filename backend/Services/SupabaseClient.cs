@@ -1,8 +1,9 @@
-using System.Net.Http.Json;
-using System.Net.Http.Json;
-
 namespace backend.Services;
 
+public class BookingConflictException : Exception
+{
+    public BookingConflictException(string message) : base(message) { }
+}
 public class SupabaseClient
 {
     private readonly HttpClient _httpClient;
@@ -33,4 +34,33 @@ public class SupabaseClient
     var data = await response.Content.ReadFromJsonAsync<List<T>>(cancellationToken: ct);
     return data ?? new List<T>();
 }
+
+    public async Task<TResponse?> PostAsync<TRequest, TResponse>(
+    string path, TRequest body, CancellationToken ct = default)
+{
+    var response = await _httpClient.PostAsJsonAsync(path, body, ct);
+
+    Console.WriteLine($"Supabase POST {path} response: {(int)response.StatusCode} {response.StatusCode}");
+    if (!response.IsSuccessStatusCode)
+    {
+        var errorBody = await response.Content.ReadAsStringAsync(ct);
+
+        // 409 Conflict = unique constraint violation (double-booking)
+        if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+        {
+            throw new BookingConflictException(errorBody);
+        }
+
+        throw new HttpRequestException(
+            $"Supabase POST {path} failed: {(int)response.StatusCode} " +
+            $"{response.StatusCode} — {errorBody}");
+    }
+
+    // Supabase returns an array with one element on insert
+    var data = await response.Content
+        .ReadFromJsonAsync<List<TResponse>>(cancellationToken: ct);
+
+    return data != null && data.Count > 0 ? data[0] : default;
 }
+}
+
