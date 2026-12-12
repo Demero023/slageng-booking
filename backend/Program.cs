@@ -43,6 +43,7 @@ builder.Services.AddScoped<AuthService>();
 // ─────────────────────────────────────────────
 // 2. BUILD THE APP + MIDDLEWARE
 // ─────────────────────────────────────────────
+// Console.WriteLine("HASH: " + BCrypt.Net.BCrypt.HashPassword("khomotso"));
 var app = builder.Build();
 
 app.UseCors();
@@ -56,7 +57,8 @@ app.MapGet("/api/health", () => Results.Ok(new { status = "ok", service = "backe
 
 app.MapGet("/api/tables", async ([FromServices] SupabaseClient supabaseClient, CancellationToken ct) =>
 {
-    var tables = await supabaseClient.GetAsync<VipTable>("rest/v1/tables?select=*&order=id.asc", ct);
+    var tables = await supabaseClient.GetAsync<VipTable>(
+        "rest/v1/tables?select=*&active=eq.true&order=id.asc", ct);
     return Results.Ok(tables);
 });
 
@@ -180,6 +182,103 @@ app.MapPatch("/api/admin/bookings/{id:guid}/cancel", async (
 
         if (updated == null)
             return Results.NotFound(new { error = "Booking not found." });
+
+        return Results.Ok(updated);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(ex.Message);
+    }
+})
+.RequireAuthorization();
+// ─────────────────────────────────────────────
+// ADMIN: List all tables (including inactive)
+// ─────────────────────────────────────────────
+app.MapGet("/api/admin/tables", async (
+    [FromServices] SupabaseClient db,
+    CancellationToken ct) =>
+{
+    var tables = await db.GetAsync<VipTable>(
+        "rest/v1/tables?select=*&order=id.asc", ct);
+    return Results.Ok(tables);
+})
+.RequireAuthorization();
+
+// ─────────────────────────────────────────────
+// ADMIN: Create a new table
+// ─────────────────────────────────────────────
+app.MapPost("/api/admin/tables", async (
+    [FromBody] VipTableCreate request,
+    [FromServices] SupabaseClient db,
+    CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Name))
+        return Results.BadRequest(new { error = "Table name is required." });
+
+    if (request.Capacity <= 0)
+        return Results.BadRequest(new { error = "Capacity must be greater than 0." });
+
+    try
+    {
+        var created = await db.PostAsync<VipTableCreate, VipTable>(
+            "rest/v1/tables", request, ct);
+
+        if (created == null)
+            return Results.Problem("Insert failed.");
+
+        return Results.Created($"/api/admin/tables/{created.Id}", created);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(ex.Message);
+    }
+})
+.RequireAuthorization();
+
+// ─────────────────────────────────────────────
+// ADMIN: Soft-delete a table
+// ─────────────────────────────────────────────
+app.MapPatch("/api/admin/tables/{id:long}/deactivate", async (
+    long id,
+    [FromServices] SupabaseClient db,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var updated = await db.PatchAsync<object, VipTable>(
+            $"rest/v1/tables?id=eq.{id}",
+            new { active = false },
+            ct);
+
+        if (updated == null)
+            return Results.NotFound(new { error = "Table not found." });
+
+        return Results.Ok(updated);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem(ex.Message);
+    }
+})
+.RequireAuthorization();
+
+// ─────────────────────────────────────────────
+// ADMIN: Reactivate a table (undo soft delete)
+// ─────────────────────────────────────────────
+app.MapPatch("/api/admin/tables/{id:long}/activate", async (
+    long id,
+    [FromServices] SupabaseClient db,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var updated = await db.PatchAsync<object, VipTable>(
+            $"rest/v1/tables?id=eq.{id}",
+            new { active = true },
+            ct);
+
+        if (updated == null)
+            return Results.NotFound(new { error = "Table not found." });
 
         return Results.Ok(updated);
     }

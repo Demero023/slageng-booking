@@ -20,7 +20,9 @@ document
 
 // ── Close modal (click backdrop) ──
 dialog?.addEventListener("click", (e) => {
-  if (e.target === dialog) dialog.close();
+  if (e.target === dialog && window.innerWidth > 540) {
+    dialog.close();
+  }
 });
 
 // ── Done button in success box ──

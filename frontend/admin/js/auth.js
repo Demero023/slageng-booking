@@ -1,11 +1,11 @@
 const TOKEN_KEY = "slageng_admin_token";
+const AUTH_API_BASE = "http://127.0.0.1:5000";
 
 function logout() {
   localStorage.removeItem(TOKEN_KEY);
   window.location.href = "index.html";
 }
 
-// Only runs on the LOGIN page
 const loginForm = document.querySelector("#login-form");
 if (loginForm) {
   if (localStorage.getItem(TOKEN_KEY)) {
@@ -25,7 +25,7 @@ if (loginForm) {
     btn.disabled = true;
 
     try {
-      const res = await fetch(`${API_BASE}/api/auth/login`, {
+      const res = await fetch(`${AUTH_API_BASE}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),

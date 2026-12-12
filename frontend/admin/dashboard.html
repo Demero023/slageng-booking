@@ -21,10 +21,23 @@
       </aside>
 
       <main class="admin-main">
-        <header class="admin-header">
+        <header
+          class="admin-header"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
           <div>
             <p class="eyebrow">Admin</p>
             <h1>Bookings</h1>
+            <p
+              id="welcome-message"
+              style="color: var(--muted); margin-top: 8px; font-size: 0.95rem"
+            >
+              Welcome back!
+            </p>
           </div>
         </header>
 
@@ -60,10 +73,85 @@
             </button>
             <button class="filter-btn" data-filter="all">All</button>
           </div>
-
           <p id="bookings-status" class="form-message">Loading…</p>
           <div id="bookings-list" class="bookings-list"></div>
         </section>
+
+        <section class="admin-section" style="margin-top: 48px">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 16px;
+            "
+          >
+            <h2>Tables</h2>
+            <button class="btn-primary" id="open-create-table" type="button">
+              + Add Table
+            </button>
+          </div>
+          <p id="tables-status" class="form-message">Loading…</p>
+          <div id="tables-list" class="bookings-list"></div>
+        </section>
+
+        <dialog
+          id="create-table-dialog"
+          class="booking-modal"
+          aria-labelledby="create-table-title"
+        >
+          <form id="create-table-form">
+            <div class="modal-header">
+              <h2 id="create-table-title">Add a Table</h2>
+              <button
+                class="modal-close"
+                id="close-create-table"
+                type="button"
+                aria-label="Close"
+              >
+                &times;
+              </button>
+            </div>
+            <div class="form-field">
+              <label for="table-name">Table name</label>
+              <input
+                id="table-name"
+                name="name"
+                type="text"
+                placeholder="e.g. VIP 7"
+                required
+              />
+            </div>
+            <div class="form-field">
+              <label for="table-capacity">Capacity</label>
+              <input
+                id="table-capacity"
+                name="capacity"
+                type="number"
+                min="1"
+                value="6"
+                required
+              />
+            </div>
+            <div class="form-field">
+              <label for="table-zone">Zone</label>
+              <select id="table-zone" name="zone" required>
+                <option value="Main floor">Main floor</option>
+                <option value="Balcony">Balcony</option>
+                <option value="VIP lounge">VIP lounge</option>
+              </select>
+            </div>
+            <p class="form-message" id="create-table-message" role="status"></p>
+            <button
+              class="btn-primary btn-full"
+              type="submit"
+              id="create-table-submit"
+            >
+              Create Table
+            </button>
+          </form>
+        </dialog>
       </main>
     </div>
   </body>
