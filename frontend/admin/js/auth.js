@@ -1,5 +1,5 @@
 const TOKEN_KEY = "slageng_admin_token";
-const AUTH_API_BASE = "http://127.0.0.1:5000";
+const AUTH_API_BASE = "https://slageng-booking.onrender.com";
 
 function logout() {
   localStorage.removeItem(TOKEN_KEY);

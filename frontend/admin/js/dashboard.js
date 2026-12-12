@@ -4,7 +4,7 @@ if (!token) {
 }
 
 // Changed variable name to avoid collisions with auth.js
-const DASH_API_BASE = "http://127.0.0.1:5000";
+const DASH_API_BASE = "https://slageng-booking.onrender.com";
 let allBookings = [];
 let currentFilter = "pending";
 

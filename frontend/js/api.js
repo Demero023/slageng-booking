@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:5000";
+const API_BASE_URL = "https://slageng-booking.onrender.com";
 
 async function getTables() {
   const res = await fetch(`${API_BASE_URL}/api/tables`);
