@@ -199,4 +199,157 @@ async function updateBooking(id, action) {
   }
 }
 
-loadDashboard();
+// ─────────────────────────────────────────────
+// TABLES MANAGEMENT
+// ─────────────────────────────────────────────
+const createTableDialog = document.querySelector("#create-table-dialog");
+const createTableForm = document.querySelector("#create-table-form");
+const tablesList = document.querySelector("#tables-list");
+const tablesStatus = document.querySelector("#tables-status");
+let allTables = [];
+
+// Open create-table modal
+document.querySelector("#open-create-table")?.addEventListener("click", () => {
+  createTableDialog.showModal();
+});
+
+// Close create-table modal
+document
+  .querySelector("#close-create-table")
+  ?.addEventListener("click", () => createTableDialog.close());
+createTableDialog?.addEventListener("click", (e) => {
+  if (e.target === createTableDialog) createTableDialog.close();
+});
+
+// Submit create-table form
+createTableForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.querySelector("#create-table-submit");
+  const msg = document.querySelector("#create-table-message");
+
+  const payload = {
+    name: document.querySelector("#table-name").value.trim(),
+    capacity: Number(document.querySelector("#table-capacity").value),
+    zone: document.querySelector("#table-zone").value,
+  };
+
+  msg.textContent = "Creating…";
+  msg.className = "form-message";
+  btn.disabled = true;
+
+  try {
+    const res = await authFetch(`${DASH_API_BASE}/api/admin/tables`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || "Create failed.");
+    }
+
+    msg.textContent = "✅ Table created!";
+    msg.className = "form-message success";
+
+    setTimeout(() => {
+      createTableDialog.close();
+      createTableForm.reset();
+      msg.textContent = "";
+      loadTables();
+    }, 800);
+  } catch (err) {
+    msg.textContent = `❌ ${err.message}`;
+    msg.className = "form-message error";
+    btn.disabled = false;
+  }
+});
+
+// Load all tables (including inactive)
+async function loadTables() {
+  if (tablesStatus) tablesStatus.textContent = "Loading tables...";
+
+  try {
+    const res = await authFetch(`${DASH_API_BASE}/api/admin/tables`);
+    allTables = await res.json();
+    renderTables();
+    if (tablesStatus) tablesStatus.textContent = "";
+  } catch (err) {
+    if (tablesStatus) {
+      tablesStatus.textContent = err.message;
+      tablesStatus.className = "form-message error";
+    }
+  }
+}
+
+function renderTables() {
+  if (!tablesList) return;
+
+  if (allTables.length === 0) {
+    tablesStatus.textContent = "No tables yet.";
+    tablesList.innerHTML = "";
+    return;
+  }
+
+  tablesStatus.textContent = `${allTables.length} table${allTables.length === 1 ? "" : "s"}`;
+
+  tablesList.innerHTML = allTables
+    .map((t) => {
+      const actions = t.active
+        ? `<button class="action-btn cancel-btn" data-id="${t.id}" data-action="deactivate">🗑 Deactivate</button>`
+        : `<button class="action-btn confirm-btn" data-id="${t.id}" data-action="activate">✅ Reactivate</button>`;
+
+      const statusPill = t.active
+        ? `<span class="status-pill status-confirmed">active</span>`
+        : `<span class="status-pill status-cancelled">inactive</span>`;
+
+      return `
+      <div class="booking-card">
+        <div class="booking-info">
+          <div class="booking-row-1">
+            <span class="booking-table">${escapeHtml(t.name)}</span>
+            ${statusPill}
+          </div>
+          <div class="booking-row-2">
+            <span>${escapeHtml(t.zone)}</span>
+            <span>·</span>
+            <span>Up to ${t.capacity} guests</span>
+          </div>
+        </div>
+        <div class="booking-actions">${actions}</div>
+      </div>
+    `;
+    })
+    .join("");
+
+  tablesList.querySelectorAll("[data-action]").forEach((btn) => {
+    btn.addEventListener("click", () =>
+      toggleTable(btn.dataset.id, btn.dataset.action),
+    );
+  });
+}
+
+async function toggleTable(id, action) {
+  try {
+    const res = await authFetch(
+      `${DASH_API_BASE}/api/admin/tables/${id}/${action}`,
+      {
+        method: "PATCH",
+      },
+    );
+    if (!res.ok) throw new Error(`Failed to ${action}.`);
+    await loadTables();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+// ─────────────────────────────────────────────
+// INITIALIZE DASHBOARD ON LOAD
+// ─────────────────────────────────────────────
+async function initDashboard() {
+  await loadDashboard();
+  await loadTables();
+}
+
+initDashboard();
